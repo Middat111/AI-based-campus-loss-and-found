@@ -12,10 +12,10 @@ router = APIRouter(prefix="/admin", tags=["Admin"])
 def change_status(user_id: int, new_status: str, db: Session) -> User:
     user = db.query(User).filter(User.id == user_id).first()
     if user is None:
-        raise HTTPException(status_code=404, detail="User nahi mila")
+        raise HTTPException(status_code=404, detail="User not found")
     if user.role in ("security_admin", "super_admin"):
         raise HTTPException(
-            status_code=400, detail="Admin account ka status nahi badla ja sakta"
+            status_code=400, detail="An admin account status cannot be changed"
         )
     user.status = new_status
     db.commit()

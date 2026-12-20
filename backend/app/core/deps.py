@@ -16,7 +16,7 @@ def get_current_user(
     """Token se pehchanta hai ke request kaun bhej raha hai."""
     error = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Token galat ya expire ho gaya hai",
+        detail="Your session is invalid or has expired",
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
@@ -40,6 +40,6 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
     if current_user.role not in ("security_admin", "super_admin"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Sirf admin ye kaam kar sakta hai",
+            detail="Only an admin can do this action",
         )
     return current_user

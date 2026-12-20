@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --color-brand: #14452f;
+  --color-brand-light: #1f6b49;
+  --color-gold: #c9a227;
+  --color-ivory: #f7f5ee;
+  --color-ink: #12261c;
+  --color-muted: #55625a;
+  --color-line: #ddd8c8;
+}

@@ -46,7 +46,7 @@ def signup(user_data: UserSignup, db: Session = Depends(get_db)):
         if not ROLL_PATTERN.match(user_data.member_id):
             raise HTTPException(
                 status_code=400,
-                detail="Roll number ka format 2023-UAM-1234 hona chahiye"
+                detail="Roll number must look like 2023-UAM-1234"
             )
 
         # Demo mode: roll number list mein chupke se daal do
@@ -70,12 +70,12 @@ def signup(user_data: UserSignup, db: Session = Depends(get_db)):
     if db.query(User).filter(User.member_id == user_data.member_id).first():
         raise HTTPException(
             status_code=400,
-            detail="Is roll number ka account pehle se maujood hai"
+            detail="An account with this roll number already exists"
         )
     if db.query(User).filter(User.phone == user_data.phone).first():
         raise HTTPException(
             status_code=400,
-            detail="Ye phone number pehle se kisi account par hai"
+            detail="This phone number is already used by another account"
         )
 
     # 3. Account banao
@@ -107,16 +107,16 @@ def login(
     if user is None or not verify_password(form_data.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Roll number ya password galat hai",
+            detail="Roll number or password is incorrect",
         )
 
     if user.status == "pending":
         raise HTTPException(
             status_code=403,
-            detail="Aap ka account abhi admin ne approve nahi kiya",
+            detail="Your account is waiting for admin approval",
         )
     if user.status in ("rejected", "blocked"):
-        raise HTTPException(status_code=403, detail="Ye account band hai")
+        raise HTTPException(status_code=403, detail="This account has been disabled")
 
     token = create_access_token(user.member_id, user.role)
     return TokenResponse(
