@@ -19,6 +19,7 @@ class LocationResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+
 class ItemCreate(BaseModel):
     kind: Literal["lost", "found"]
     title: str = Field(min_length=3, max_length=100)
@@ -34,6 +35,15 @@ class ItemCreate(BaseModel):
     @classmethod
     def clean_title(cls, v: str) -> str:
         return v.strip()
+
+    @field_validator("image_url")
+    @classmethod
+    def check_image_url(cls, v: str | None) -> str | None:
+        # Only photos uploaded to our Cloudinary account are accepted
+        if v is not None and not v.startswith("https://res.cloudinary.com/"):
+            raise ValueError("Photo must be uploaded through the app")
+        return v
+
 
 
 class ReporterInfo(BaseModel):

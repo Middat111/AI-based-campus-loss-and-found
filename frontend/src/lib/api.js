@@ -93,6 +93,65 @@ export function login(member_id, password) {
   })
 }
 
+// Same as request(), but adds the login token. A 401 means the session ended.
+async function authRequest(path, options = {}) {
+  const headers = { ...(options.headers || {}), Authorization: `Bearer ${getToken()}` }
+  try {
+    return await request(path, { ...options, headers })
+  } catch (err) {
+    if (err.status === 401) {
+      clearSession()
+      window.location.assign('/login')
+    }
+    throw err
+  }
+}
+
 export function fetchMe() {
-  return request('/auth/me', { headers: { Authorization: `Bearer ${getToken()}` } })
+  return authRequest('/auth/me')
+}
+
+export function fetchLocations() {
+  return authRequest('/locations')
+}
+
+export function createItem(data) {
+  return authRequest('/items', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+}
+
+export function fetchItems({ kind, category, q, limit = 20, offset = 0 } = {}) {
+  const params = new URLSearchParams()
+  if (kind) params.set('kind', kind)
+  if (category) params.set('category', category)
+  if (q) params.set('q', q)
+  params.set('limit', limit)
+  params.set('offset', offset)
+  return authRequest('/items?' + params.toString())
+}
+
+export function fetchMyItems() {
+  return authRequest('/items/mine')
+}
+
+export function fetchItem(id) {
+  return authRequest('/items/' + id)
+}
+
+export function updateItemStatus(id, status) {
+  return authRequest(`/items/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  })
+}
+
+export async function uploadImage(file) {
+  const form = new FormData()
+  form.append('file', file)
+  const data = await authRequest('/uploads/image', { method: 'POST', body: form })
+  return data.image_url
 }
